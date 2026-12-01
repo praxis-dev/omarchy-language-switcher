@@ -44,6 +44,12 @@ hl.config({
 
 Then press Super + I.
 
+## Requirements
+
+Omarchy 4 with its shell (Quickshell) on Hyprland. It uses only what Omarchy
+already ships: `hyprctl`, `xkbcli` (libxkbcommon) and `omarchy-shell`. There
+is nothing else to install.
+
 ## Remove
 
 ```bash
