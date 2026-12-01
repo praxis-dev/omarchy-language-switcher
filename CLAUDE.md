@@ -1,7 +1,9 @@
 # Language switcher (Omarchy plugin `praxis-dev.language-switcher`)
 
 Public, open source. A `panel` plugin kept loaded, like Omarchy's own OSD
-(`/usr/share/omarchy/shell/plugins/osd`), which it copies for the card.
+(`/usr/share/omarchy/shell/plugins/osd`). The card is sized as the shell's
+dropdown list is (`Ui/Dropdown.qml`): `Style.font.body`, `popupRowHeight`,
+`controlPaddingX`. Use those tokens, never sizes of its own.
 Keep personal details out of code, tests, commits and the preview image.
 
 - `Switcher.qml`: listens for `activelayout`, reads the seat, draws the list

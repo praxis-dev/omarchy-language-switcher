@@ -2,8 +2,8 @@
 
 Shows the list of your keyboard languages each time you switch, with the new
 one lit, the way Windows does on Win + Space. It follows the
-[Omarchy](https://omarchy.org/) theme: colors, border, corners and font are
-the ones the volume popup uses, and they change with the theme. The list
+[Omarchy](https://omarchy.org/) theme: colors, border, corners, font and row
+size are the ones the shell's own popups use, and they change with the theme. The list
 hangs off the language indicator on the bar, wherever you keep it.
 
 ![The list under the bar's language indicator: ENG English (US), RUS Russian, with Russian lit](preview.png)

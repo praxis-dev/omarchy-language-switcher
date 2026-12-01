@@ -40,13 +40,14 @@ Item {
   // config reload or the first reading at login, which open nothing.
   property bool announce: false
 
-  readonly property int pad: Style.space(8)
-  readonly property int rowPadX: Style.space(14)
-  readonly property int rowPadY: Style.space(9)
-  readonly property int gap: Style.space(14)
-  readonly property int marker: Math.max(2, Style.space(3))
-  readonly property int rowHeight: Math.max(codeMetrics.height, nameMetrics.height) + root.rowPadY * 2
-  readonly property int maxNameWidth: Style.space(320)
+  // Sized as the shell's own dropdown lists are: its row height, its text
+  // size and its paddings, so the list reads as part of the bar's popups.
+  readonly property int pad: Style.spacing.hairline
+  readonly property int rowPadX: Style.spacing.controlPaddingX
+  readonly property int rowGap: Style.spacing.labelGap
+  readonly property int gap: Style.spacing.controlGap
+  readonly property int rowHeight: Style.spacing.popupRowHeight
+  readonly property int maxNameWidth: Style.space(240)
 
   // Columns are as wide as their widest entry, so the codes line up and the
   // card fits its text whatever the layouts are called.
@@ -60,7 +61,7 @@ Item {
     for (var i = 0; i < rows.length; i++) widest = Math.max(widest, nameMetrics.advanceWidth(rows[i].name))
     return Math.min(Math.ceil(widest), root.maxNameWidth)
   }
-  readonly property int rowWidth: root.marker + root.rowPadX + root.codeWidth + root.gap + root.nameWidth + root.rowPadX
+  readonly property int rowWidth: root.rowPadX + root.codeWidth + root.gap + root.nameWidth + root.rowPadX
 
   function read(announced) {
     if (announced) announce = true
@@ -202,13 +203,13 @@ Item {
     id: codeMetrics
     font.family: Style.font.family
     font.bold: true
-    font.pixelSize: Style.font.heading
+    font.pixelSize: Style.font.body
   }
 
   FontMetrics {
     id: nameMetrics
     font.family: Style.font.family
-    font.pixelSize: Style.font.title
+    font.pixelSize: Style.font.body
   }
 
   ShellIpc {
@@ -234,7 +235,8 @@ Item {
     BorderSurface {
       id: card
       width: card.borderLeft + root.pad + root.rowWidth + root.pad + card.borderRight
-      height: card.borderTop + root.pad + root.rowHeight * root.rows.length + root.pad + card.borderBottom
+      height: card.borderTop + root.pad + root.rowHeight * root.rows.length
+        + root.rowGap * Math.max(0, root.rows.length - 1) + root.pad + card.borderBottom
       // Hung off the bar's language indicator. Without one (a bar with the
       // indicator removed, a hidden bar) it sits where Omarchy's volume popup
       // does, at the bottom of the screen.
@@ -251,7 +253,7 @@ Item {
         Math.max(Style.gapsOut, Style.space(4)))
       x: spot ? spot.x : Math.round((parent.width - width) / 2)
       y: spot ? spot.y : parent.height - height - Style.space(67)
-      color: Util.alpha(Commons.Color.background, 0.97)
+      color: Commons.Color.popups.background
       borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
       radius: Style.cornerRadius
 
@@ -261,6 +263,7 @@ Item {
         anchors.rightMargin: card.borderRight + root.pad
         anchors.bottomMargin: card.borderBottom + root.pad
         anchors.leftMargin: card.borderLeft + root.pad
+        spacing: root.rowGap
 
         Repeater {
           model: root.rows
@@ -273,25 +276,13 @@ Item {
 
             width: root.rowWidth
             height: root.rowHeight
-            radius: Math.min(Style.cornerRadius, Style.space(6))
             color: row.current ? Style.selectedAccentFill : "transparent"
-
-            // The accent bar Windows puts beside the language in use.
-            Rectangle {
-              visible: row.current
-              anchors.left: parent.left
-              anchors.verticalCenter: parent.verticalCenter
-              width: root.marker
-              height: Math.round(parent.height * 0.5)
-              radius: width / 2
-              color: Commons.Color.accent
-            }
 
             Text {
               id: codeText
               textFormat: Text.PlainText
               anchors.left: parent.left
-              anchors.leftMargin: root.marker + root.rowPadX
+              anchors.leftMargin: root.rowPadX
               anchors.verticalCenter: parent.verticalCenter
               width: root.codeWidth
               text: row.modelData.code
