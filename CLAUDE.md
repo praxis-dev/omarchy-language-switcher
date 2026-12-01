@@ -5,7 +5,15 @@ Public, open source. A `panel` plugin kept loaded, like Omarchy's own OSD
 Keep personal details out of code, tests, commits and the preview image.
 
 - `Switcher.qml`: listens for `activelayout`, reads the seat, draws the list
-- `Model.js`: rows and the lit row; Qt-free, tested with `node --test`
+- `Model.js`: rows, the lit row and where the card goes (`anchor`); Qt-free,
+  tested with `node --test`
+
+The card hangs off the bar's `omarchy.keyboard-layout` widget. A third-party
+plugin gets no API for another widget's place, so the place is read from
+`omarchy-shell shell debugBarGeometry` (a debug report that may change; with
+nothing usable the card falls back to the bottom centre). Its entries do not
+name their monitor, so two monitors of different widths are told apart by
+what fits on the screen; that case is covered by tests only.
 
 ## Rules
 

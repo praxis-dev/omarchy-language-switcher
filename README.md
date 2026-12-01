@@ -3,9 +3,10 @@
 Shows the list of your keyboard languages each time you switch, with the new
 one lit, the way Windows does on Win + Space. It follows the
 [Omarchy](https://omarchy.org/) theme: colors, border, corners and font are
-the ones the volume popup uses, and they change with the theme.
+the ones the volume popup uses, and they change with the theme. The list
+hangs off the language indicator on the bar, wherever you keep it.
 
-![The list: ENG English (US), RUS Russian, with Russian lit](preview.png)
+![The list under the bar's language indicator: ENG English (US), RUS Russian, with Russian lit](preview.png)
 
 Omarchy by itself changes two letters on the bar when you switch. With three
 languages, or with your eyes on the text, you find out which one you landed on
@@ -17,6 +18,9 @@ by typing in it. The list tells you before you type.
   ("Russian (phonetic)")
 - Lists fcitx5 input methods (Japanese, Chinese, Korean) after the layouts,
   as Super + I steps through them
+- Opens beside the bar's language indicator, on a top, bottom, left or right
+  bar; with no indicator on the bar, or the bar hidden, at the bottom of the
+  screen where the volume popup sits
 - Closes by itself after 1.4 seconds, never takes focus and lets clicks through
 - Stays away when there is one language, and when a keyboard is merely plugged in
 
@@ -63,8 +67,9 @@ omarchy-shell praxis-dev.language-switcher state   # rows and the lit one, as JS
 Hyprland raises an `activelayout` event on every switch. The plugin then reads
 `hyprctl -j devices` for the keyboard that switched and names its layouts from
 `xkbcli list`. Devices Hyprland calls keyboards but nobody types on (the power
-button, the fcitx5 virtual keyboard) are ignored. Nothing is read from the
-network.
+button, the fcitx5 virtual keyboard) are ignored. The indicator's place on the
+bar comes from `omarchy-shell shell debugBarGeometry`. Nothing is read from
+the network.
 
 ## Develop
 

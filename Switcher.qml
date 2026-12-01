@@ -24,6 +24,11 @@ Item {
   // Every layout xkb knows, read once: it turns "ru" into "Russian".
   property var table: ({})
   property var keyboards: []
+  // Where every bar widget sits, as the shell reports it, to find the language
+  // indicator the list hangs off. Empty until read, and when the bar is gone.
+  property var barSlots: []
+  // The host hands a plugin its view of the shell, which says where the bar is.
+  property var shell: null
   // The keyboard the last switch named, which is the one being typed on.
   property string typedKeyboard: ""
   readonly property var inputState: Commons.InputMethodState.state
@@ -61,6 +66,9 @@ Item {
     if (announced) announce = true
     if (devices.running) stale = true
     else devices.running = true
+    // The indicator comes and goes with the second layout, and moves when the
+    // bar is rearranged, so its place is read again with every reading.
+    if (!slots.running) slots.running = true
   }
 
   // Works out the rows and the lit one, and opens the list when a switch moved
@@ -154,6 +162,24 @@ Item {
     onTriggered: devices.running = false
   }
 
+  // The shell has no plugin API for another widget's place on the bar; this
+  // is its own debug report, asked for over its socket. If it ever goes away
+  // the list falls back to the bottom of the screen.
+  Process {
+    id: slots
+    command: ["omarchy-shell", "shell", "debugBarGeometry"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        try {
+          var listed = JSON.parse(text || "[]")
+          if (Array.isArray(listed)) root.barSlots = listed
+        } catch (e) {
+        }
+      }
+    }
+  }
+
   Process {
     id: names
     command: ["xkbcli", "list", "--load-exotic"]
@@ -209,10 +235,22 @@ Item {
       id: card
       width: card.borderLeft + root.pad + root.rowWidth + root.pad + card.borderRight
       height: card.borderTop + root.pad + root.rowHeight * root.rows.length + root.pad + card.borderBottom
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.bottom: parent.bottom
-      // Where Omarchy's volume and brightness popup sits.
-      anchors.bottomMargin: Style.space(67)
+      // Hung off the bar's language indicator. Without one (a bar with the
+      // indicator removed, a hidden bar) it sits where Omarchy's volume popup
+      // does, at the bottom of the screen.
+      readonly property var barState: root.shell && root.shell.bar ? root.shell.bar : null
+      readonly property var spot: barState && barState.barHidden === true ? null : Model.anchor(
+        root.barSlots,
+        { width: panel.width, height: panel.height },
+        {
+          position: barState ? barState.position : "top",
+          size: barState && panel.screen && barState.barSizeFor ? barState.barSizeFor(panel.screen.name) : 0
+        },
+        { width: card.width, height: card.height },
+        Math.max(Style.gapsOut, Style.space(4)),
+        Math.max(Style.gapsOut, Style.space(4)))
+      x: spot ? spot.x : Math.round((parent.width - width) / 2)
+      y: spot ? spot.y : parent.height - height - Style.space(67)
       color: Util.alpha(Commons.Color.background, 0.97)
       borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
       radius: Style.cornerRadius

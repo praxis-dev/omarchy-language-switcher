@@ -116,3 +116,42 @@ test("markup in a name stays text and long names are cut", () => {
   assert.strictEqual(rows[0].name.length, 60)
   assert.strictEqual(rows[0].code, "<IM")
 })
+
+const screen = { width: 1280, height: 800 }
+const card = { width: 200, height: 100 }
+
+function slot(extra) {
+  return Object.assign({ id: "omarchy.keyboard-layout", x: 1101, y: 0, width: 22, height: 24, visible: true, itemVisible: true }, extra)
+}
+
+test("the card hangs under the indicator on a top bar", () => {
+  assert.deepStrictEqual(Model.anchor([slot()], screen, { position: "top", size: 26 }, card, 6, 8), { x: 1012, y: 32 })
+})
+
+test("it stays on the screen beside an indicator at the edge", () => {
+  assert.strictEqual(Model.anchor([slot({ x: 1250 })], screen, { position: "top", size: 26 }, card, 6, 8).x, 1072)
+  assert.strictEqual(Model.anchor([slot({ x: 2 })], screen, { position: "top", size: 26 }, card, 6, 8).x, 8)
+})
+
+test("it sits above a bottom bar and beside a side bar", () => {
+  assert.strictEqual(Model.anchor([slot()], screen, { position: "bottom", size: 26 }, card, 6, 8).y, 668)
+  const side = slot({ x: 0, y: 700, width: 28, height: 22 })
+  assert.deepStrictEqual(Model.anchor([side], screen, { position: "right", size: 28 }, card, 6, 8), { x: 1046, y: 661 })
+  assert.deepStrictEqual(Model.anchor([side], screen, { position: "left", size: 28 }, card, 6, 8), { x: 34, y: 661 })
+})
+
+test("no indicator on the bar means no anchor", () => {
+  assert.strictEqual(Model.anchor([slot({ id: "omarchy.clock" })], screen, { position: "top" }, card, 6, 8), null)
+  assert.strictEqual(Model.anchor([slot({ visible: false })], screen, { position: "top" }, card, 6, 8), null)
+  assert.strictEqual(Model.anchor("junk", screen, { position: "top" }, card, 6, 8), null)
+})
+
+test("a wider monitor's indicator is not used on a narrower screen", () => {
+  const slots = [slot({ x: 2381 }), slot()]
+  assert.strictEqual(Model.anchor(slots, screen, { position: "top", size: 26 }, card, 6, 8).x, 1012)
+  assert.strictEqual(Model.anchor(slots, { width: 2560, height: 1440 }, { position: "top", size: 26 }, card, 6, 8).x, 2292)
+})
+
+test("a cloned indicator counts", () => {
+  assert.ok(Model.anchor([slot({ id: "someone.keyboard-layout" })], screen, { position: "top", size: 26 }, card, 6, 8))
+})

@@ -146,8 +146,56 @@ function selected(keyboard, state) {
   return layouts ? Math.min(index(keyboard), layouts - 1) : -1
 }
 
+// Where the card goes so that it hangs off the bar's language indicator, as a
+// top-left corner on the screen, or null when the indicator is not on the bar
+// (the caller then falls back to the bottom of the screen).
+//
+// `slots` is what `omarchy-shell shell debugBarGeometry` reports: one entry per
+// widget per monitor, in the coordinates of that monitor's bar. Entries do not
+// say which monitor they are from, so on a screen narrower than another the
+// ones that would fall off it are dropped, and the rightmost of the rest is
+// taken: a widget in the right section sits furthest right on its own screen.
+var INDICATOR = "omarchy.keyboard-layout"
+
+function anchor(slots, screen, bar, card, gap, margin) {
+  if (!Array.isArray(slots) || !screen || !card) return null
+  var position = bar && bar.position ? String(bar.position) : "top"
+  var size = bar && bar.size > 0 ? bar.size : 0
+  var vertical = position === "left" || position === "right"
+
+  var slot = slots.filter(function (entry) {
+    return entry && (entry.id === INDICATOR || /\.keyboard-layout$/.test(String(entry.id)))
+      && entry.visible === true && entry.itemVisible !== false
+      && entry.x >= 0 && entry.y >= 0
+      && (vertical ? entry.y + entry.height <= screen.height : entry.x + entry.width <= screen.width)
+  }).reduce(function (best, entry) {
+    if (!best) return entry
+    return (vertical ? entry.y > best.y : entry.x > best.x) ? entry : best
+  }, null)
+  if (!slot) return null
+
+  function clamp(value, room) {
+    return Math.round(Math.max(margin, Math.min(value, room - margin)))
+  }
+
+  if (vertical) {
+    var thickness = size || slot.x + slot.width
+    return {
+      x: position === "left" ? thickness + gap : screen.width - thickness - gap - card.width,
+      y: clamp(slot.y + slot.height / 2 - card.height / 2, screen.height - card.height)
+    }
+  }
+
+  var depth = size || slot.y + slot.height
+  return {
+    x: clamp(slot.x + slot.width / 2 - card.width / 2, screen.width - card.width),
+    y: position === "bottom" ? screen.height - depth - gap - card.height : depth + gap
+  }
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
+    anchor: anchor,
     code: code,
     engineRows: engineRows,
     eventKeyboard: eventKeyboard,
