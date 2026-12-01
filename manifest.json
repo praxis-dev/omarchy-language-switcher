@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "praxis-dev.language-switcher",
   "name": "Language switcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Igor Chesnokov",
   "license": "MIT",
   "description": "Shows the list of keyboard languages each time you switch, with the new one lit, the way Windows does. Follows the theme.",

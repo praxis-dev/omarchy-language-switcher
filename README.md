@@ -21,10 +21,14 @@ by typing in it. The list tells you before you type.
 - Opens beside the bar's language indicator, on a top, bottom, left or right
   bar; with no indicator on the bar, or the bar hidden, at the bottom of the
   screen where the volume popup sits
-- Closes by itself after 1.4 seconds, never takes focus and lets clicks through
+- Stays while you hold the keys of the shortcut and is gone the moment you
+  lift the first of them, with no fade; a quick tap switches without it
+- After a switch made without keys (a click on the bar) it closes by itself
+  in 1.4 seconds
+- Never takes focus and lets clicks through
 - Stays away when there is one language, and when a keyboard is merely plugged in
 
-It only watches. It does not switch layouts, bind keys or change any setting.
+It only watches. It does not switch layouts, bind keys or edit any config file.
 
 ## Install
 
@@ -42,7 +46,7 @@ hl.config({
 })
 ```
 
-Then press Super + I.
+Then hold Super and press I.
 
 ## Requirements
 
@@ -76,6 +80,13 @@ Hyprland raises an `activelayout` event on every switch. The plugin then reads
 button, the fcitx5 virtual keyboard) are ignored. The indicator's place on the
 bar comes from `omarchy-shell shell debugBarGeometry`. Nothing is read from
 the network.
+
+To know when a key is lifted, the plugin loads `watch.lua` into Hyprland's Lua
+with `hyprctl eval` when it starts and after each config reload. That file
+listens to key events, keeps no record of what was typed beyond which keys
+are down, and adds one layer rule that turns off Hyprland's fade for the
+list. A config reload removes it. On a Hyprland without Lua the list still
+opens and closes by itself after 1.4 seconds.
 
 ## Develop
 

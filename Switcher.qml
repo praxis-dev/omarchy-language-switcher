@@ -8,18 +8,25 @@ import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
-// The list of keyboard languages, shown for a moment each time the language
-// changes, with the new one lit. It only watches: whatever switched the
-// layout (Super + I, the bar, an xkb option like Alt + Shift) raises the same
-// Hyprland event, and that event is what opens the list.
+// The list of keyboard languages, shown each time the language changes, with
+// the new one lit. It only watches: whatever switched the layout (Super + I,
+// the bar, an xkb option like Alt + Shift) raises the same Hyprland event, and
+// that event is what opens the list. It stays while the keys of the shortcut
+// are held and goes the moment the first of them is lifted.
 Item {
   id: root
 
   property bool opened: false
   property var rows: []
   property int selected: -1
-  // How long the list stays after the last switch.
+  // How long the list stays after a switch no key was held for (a click on
+  // the bar), and after any switch when Hyprland cannot be asked about keys.
   property int duration: 1400
+  // A held list whose "lifted" never arrives must not stay for good.
+  property int holdLimit: 30000
+  // Set when a key was lifted while Hyprland was still being asked whether the
+  // shortcut is held: the answer "held" is then already out of date.
+  property bool lifted: false
 
   // Every layout xkb knows, read once: it turns "ru" into "Russian".
   property var table: ({})
@@ -85,12 +92,38 @@ Item {
     rows = nextRows
     selected = nextSelected
 
-    if (announced && moved && nextSelected >= 0) show()
+    if (announced && moved && nextSelected >= 0) ask()
+  }
+
+  // Asks Hyprland (watch.lua) whether the keys that made the switch are still
+  // down, and opens the list as the answer says.
+  function ask() {
+    if (rows.length < 2) return
+    lifted = false
+    held.running = true
+  }
+
+  function answer(text) {
+    var state = String(text || "").trim()
+
+    if (state === "held") {
+      if (lifted) return
+      opened = true
+      hideTimer.interval = holdLimit
+      hideTimer.restart()
+    } else if (state === "lifted") {
+      opened = false
+      hideTimer.stop()
+    } else {
+      // "idle", or no answer at all: an older Hyprland, or watch.lua not loaded.
+      show()
+    }
   }
 
   function show() {
     if (rows.length < 2) return
     opened = true
+    hideTimer.interval = duration
     hideTimer.restart()
   }
 
@@ -101,6 +134,7 @@ Item {
 
   Component.onCompleted: {
     names.running = true
+    watcher.running = true
     read(false)
   }
 
@@ -120,8 +154,10 @@ Item {
         root.typedKeyboard = keyboard
         root.read(true)
       } else if (name === "configreloaded") {
-        // kb_layout may have gained or lost a layout.
+        // kb_layout may have gained or lost a layout, and the reload threw
+        // away what the plugin had loaded into Hyprland's Lua.
         root.read(false)
+        watcher.running = true
       }
     }
   }
@@ -181,6 +217,24 @@ Item {
     }
   }
 
+  // Loads watch.lua into Hyprland: the key listener, and the rule that keeps
+  // Hyprland from fading the list in and out. JSON quoting is Lua quoting too
+  // for any path a plugin folder can have.
+  Process {
+    id: watcher
+    command: ["hyprctl", "eval", "dofile(" + JSON.stringify(
+      decodeURIComponent(String(Qt.resolvedUrl("watch.lua")).replace(/^file:\/\//, ""))) + ")"]
+  }
+
+  Process {
+    id: held
+    command: ["hyprctl", "repl", "return language_switcher and language_switcher.watch() or 'none'"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.answer(text)
+    }
+  }
+
   Process {
     id: names
     command: ["xkbcli", "list", "--load-exotic"]
@@ -217,6 +271,8 @@ Item {
     function show(): string { root.show(); return root.opened ? "ok" : "one language" }
     function hold(): string { root.show(); hideTimer.stop(); return root.opened ? "ok" : "one language" }
     function close(): string { root.close(); return "ok" }
+    // Called by watch.lua when the first key of the shortcut is lifted.
+    function lifted(): string { root.lifted = true; root.close(); return "ok" }
     function state(): string {
       return JSON.stringify({ opened: root.opened, selected: root.selected, rows: root.rows })
     }
