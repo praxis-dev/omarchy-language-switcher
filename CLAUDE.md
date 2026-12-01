@@ -23,6 +23,8 @@ what fits on the screen; that case is covered by tests only.
 - Open the list only when the lit row moved. The input method reader repeats
   itself, and plugging a keyboard in raises `activelayout` too.
 - Every `Text` sets `textFormat: Text.PlainText`.
+- The border is the theme's popup border at one pixel, never the theme's
+  width: Igor found the full-width border heavy on a card this small.
 - No open or close animation: one keystroke opens it many times a day.
 - Never edit `/usr/share/omarchy`.
 

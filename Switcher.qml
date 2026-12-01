@@ -42,7 +42,7 @@ Item {
 
   // Sized as the shell's own dropdown lists are: its row height, its text
   // size and its paddings, so the list reads as part of the bar's popups.
-  readonly property int pad: Style.spacing.sm
+  readonly property int pad: Style.spacing.xs
   readonly property int rowPadX: Style.spacing.controlPaddingX
   readonly property int rowGap: Style.spacing.labelGap
   readonly property int gap: Style.spacing.controlGap
@@ -254,8 +254,10 @@ Item {
       x: spot ? spot.x : Math.round((parent.width - width) / 2)
       y: spot ? spot.y : parent.height - height - Style.space(67)
       color: Commons.Color.popups.background
-      // No border: the card is told from the window under it by its fill.
-      borderSpec: Border.none()
+      // The theme's popup border (the Hyprland window border's colors), drawn
+      // one pixel wide whatever width the theme gives its larger popups.
+      borderSpec: Border.withWidth(
+        Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1), 1)
       radius: Style.cornerRadius
 
       Column {
