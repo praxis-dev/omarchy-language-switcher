@@ -42,7 +42,7 @@ Item {
 
   // Sized as the shell's own dropdown lists are: its row height, its text
   // size and its paddings, so the list reads as part of the bar's popups.
-  readonly property int pad: Style.spacing.hairline
+  readonly property int pad: Style.spacing.sm
   readonly property int rowPadX: Style.spacing.controlPaddingX
   readonly property int rowGap: Style.spacing.labelGap
   readonly property int gap: Style.spacing.controlGap
@@ -254,7 +254,8 @@ Item {
       x: spot ? spot.x : Math.round((parent.width - width) / 2)
       y: spot ? spot.y : parent.height - height - Style.space(67)
       color: Commons.Color.popups.background
-      borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
+      // No border: the card is told from the window under it by its fill.
+      borderSpec: Border.none()
       radius: Style.cornerRadius
 
       Column {
